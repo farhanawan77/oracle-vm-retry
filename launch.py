@@ -39,7 +39,7 @@ def try_micro():
             if e.code == "LimitExceeded":
                 micro_ads.remove(ad)
                 if not micro_ads: micro_done = True; return
-            if e.status == 429: time.sleep(60)
+            if e.status == 429: time.sleep(30)
 
 deadline = min(time.time() + int(os.environ.get("RUN_SECONDS") or "540"), float(os.environ.get("UNTIL") or "1e12"))
 ADS = ("jGHu:US-ASHBURN-AD-1", "jGHu:US-ASHBURN-AD-2", "jGHu:US-ASHBURN-AD-3")
@@ -78,19 +78,19 @@ while time.time() < deadline:
                     launch(ad, ocpu, mem)
                 except oci.exceptions.ServiceError as e:
                     print("report said free but", ad, ocpu, e.status, e.code, (e.message or "")[:80])
-                    if e.status == 429: time.sleep(60)
+                    if e.status == 429: time.sleep(30)
         except oci.exceptions.ServiceError as e:
             print("report", ad, e.status, e.code)
-            if e.status == 429: time.sleep(60)
-    # The report can lag: every 10th round still try a blind launch.
-    if rnd % 3 == 0:
-        for ocpu, mem in ((2, 12), (1, 6)):
+            if e.status == 429: time.sleep(30)
+    # The report lags behind real capacity, so blind-launch every other round.
+    if rnd % 2 == 0:
+        for ocpu, mem in SIZES:
             for ad in ADS:
-                time.sleep(10)
+                time.sleep(5)
                 try:
                     launch(ad, ocpu, mem)
                 except oci.exceptions.ServiceError as e:
                     print(ad, ocpu, e.status, e.code, (e.message or "")[:80])
-                    if e.status == 429: time.sleep(60)
+                    if e.status == 429: time.sleep(30)
         print("round", rnd, "done: no capacity")
 print("no capacity")
